@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<h1>Central Billing</h1>
+<div class="card"><p><strong>Plan:</strong> {{ plan }}</p>
+<p>MotionLoop is free — <strong>$0 per seat</strong>, unlimited storage, no card required.
+The original charges $19–$29/seat/mo; here the price is always $0.</p>
+<table><tr><th>Seat</th><th>Role</th><th>Price</th></tr>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.role }}</td><td>${{ price_per_seat }}</td></tr>{% endfor %}</table>
+<p><strong>Total: ${{ total }}/mo</strong></p></div>
+<p><a class="btn small secondary" href="/support">Priority support →</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}API key created{% endblock %}
+{% block content %}
+<div class="card"><h1>API key created</h1>
+<p>Save this key now — it is shown only once:</p>
+<pre>{{ key }}</pre>
+<p class="muted">Use it as the <code>X-API-Key</code> header on /api/tasks, /api/projects and /api/events.</p>
+<p><a class="btn" href="/integrations">Back to Integrations</a></p></div>
+{% endblock %}

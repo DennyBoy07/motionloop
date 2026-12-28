@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications &amp; Reminders</h1>
+{% for n in notes %}
+<div class="card"><span class="pill {% if n.kind=='risk' %}risk{% endif %}">{{ n.kind }}</span>
+{{ n.message }} <span class="muted">{{ n.created_at }}</span>
+{% if not n.is_read %}<form class="inline" method="post" action="/notifications/{{ n.id }}/read"><button class="btn small secondary">Mark read</button></form>{% endif %}</div>
+{% else %}<p class="empty">No notifications. Deadline-at-risk warnings appear here automatically.</p>{% endfor %}
+{% endblock %}
