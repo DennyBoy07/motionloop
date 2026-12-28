@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}AI Workflows{% endblock %}
+{% block content %}
+<h1>✦ AI Workflows Builder</h1>
+<p class="note">Paste an SOP (standard operating procedure) as plain text — each line becomes a reusable workflow step. Turn any workflow into a project with one click.</p>
+<div class="card">
+<form method="post">
+<label>Workflow name</label><input name="name" placeholder="e.g. Weekly release" required>
+<label>SOP text (one step per line)</label>
+<textarea name="sop_text" rows="6" placeholder="1. Freeze code&#10;2. Run tests&#10;3. Deploy to staging&#10;4. Announce in Slack"></textarea>
+<button class="btn">Build workflow</button></form>
+</div>
+{% for w in workflows %}
+<div class="card"><h3><a href="/workflows/{{ w.id }}">{{ w.name }}</a></h3>
+<p class="muted">{{ w.steps_list|length }} steps</p></div>
+{% else %}<p class="empty">No workflows yet.</p>{% endfor %}
+{% endblock %}

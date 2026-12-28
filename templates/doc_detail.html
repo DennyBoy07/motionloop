@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<h1>{{ doc.title }}</h1>
+<div class="card">
+<form method="post">
+<div class="row">
+<div><label>Title</label><input name="title" value="{{ doc.title }}"></div>
+<div><label>Folder</label><input name="folder" value="{{ doc.folder }}"></div>
+</div>
+<label>Body</label><textarea name="body" rows="14">{{ doc.body or '' }}</textarea>
+<button class="btn">Save doc</button>
+<a class="btn secondary" href="/docs">Back</a></form>
+<form class="inline" method="post" action="/docs/{{ doc.id }}/to-tasks"><button class="btn small">✦ Extract tasks from this doc</button></form>
+<form class="inline" method="post" action="/docs/{{ doc.id }}/delete" onsubmit="return confirm('Delete this doc?')"><button class="btn danger small">Delete</button></form>
+</div>
+{% endblock %}

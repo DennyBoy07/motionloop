@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Meetings{% endblock %}
+{% block content %}
+<h1>Meetings &amp; Notetaker</h1>
+<p class="note">Paste a transcript — MotionLoop labels topics, writes a summary, and pulls out action items you can turn into assigned tasks. Live recording + transcription is a BYOK/physical gap (needs a real mic and a transcription key) — see README.</p>
+<div class="card">
+<form method="post">
+<div class="row">
+<div><label>Meeting title</label><input name="title" placeholder="e.g. Weekly product sync" required></div>
+<div><label>Date</label><input name="held_on" type="date"></div>
+</div>
+<label>Transcript (paste)</label>
+<textarea name="transcript" rows="7" placeholder="Priya: the launch is on track, but the pricing page needs a review by Friday, urgent. Rohan: I will fix the checkout bug today."></textarea>
+<button class="btn">Analyse meeting</button></form>
+</div>
+<h2>Past meetings</h2>
+{% for m in meetings %}
+<div class="card"><h3><a href="/meetings/{{ m.id }}">{{ m.title }}</a></h3>
+<p class="muted">{{ m.held_on }} · Topics: {{ m.topics_list|join(", ") }}</p>
+<p>{{ m.summary }}</p>
+<p class="muted">{{ m.actions_list|length }} action item(s)</p></div>
+{% else %}<p class="empty">No meetings analysed yet.</p>{% endfor %}
+{% endblock %}

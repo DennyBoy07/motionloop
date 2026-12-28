@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Time Tracking{% endblock %}
+{% block content %}
+<h1>Time Tracking</h1>
+<p class="muted">Total tracked: {{ total_min }} min</p>
+<div class="card">
+{% if running %}
+<p><strong>Timer running</strong> since {{ running.start }} (task {{ running.task_id or "—" }})</p>
+<form method="post"><button class="btn" name="action" value="stop">Stop timer</button></form>
+{% else %}
+<form method="post" class="row">
+<select name="task_id"><option value="">— pick a task —</option>{% for t in tasks %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}</select>
+<button class="btn">▶ Start timer</button></form>
+{% endif %}
+</div>
+<div class="card"><h2>Manual entry</h2>
+<form method="post" action="/time/manual" class="row">
+<select name="task_id">{% for t in tasks %}<option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}</select>
+<input name="minutes" type="number" value="30" min="1" placeholder="Minutes">
+<input name="note" placeholder="Note">
+<button class="btn small">Add entry</button></form>
+</div>
+<div class="card"><h2>Entries</h2>
+<table><tr><th>Task</th><th>Start</th><th>End</th><th>Minutes</th><th>Note</th></tr>
+{% for e in entries %}<tr><td>{{ e.task_id or "—" }}</td><td>{{ e.start }}</td><td>{{ e.end or "running…" }}</td><td>{{ e.minutes }}</td><td>{{ e.note }}</td></tr>
+{% else %}<tr><td colspan="5"><p class="empty">No time entries yet.</p></td></tr>{% endfor %}</table>
+<h3>Minutes per task</h3>
+{% for tid, mins in per_task.items() %}<p>Task {{ tid }}: {{ mins }} min</p>{% endfor %}
+</div>
+{% endblock %}

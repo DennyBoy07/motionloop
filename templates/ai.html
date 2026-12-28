@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<h1>✦ AI Assistant</h1>
+<p class="note">Local stand-in: answers from your actual tasks, projects, docs and events. For open-ended answers, add your own LLM key in Settings (BYOK).</p>
+<div class="card"><p><strong>AI credits used:</strong> {{ credits_used }} / {{ credits_total }} this month
+<span class="progress"><i style="width:{{ (100*credits_used/credits_total)|int if credits_total else 0 }}%"></i></span></p>
+<p class="muted">Plan meter: 7,500 credits/seat on Pro, 15,000 on Business in the original — here the meter is configurable and free.</p></div>
+<div class="card">
+<form method="post">
+<label>Ask about your work</label>
+<input name="question" placeholder="e.g. What should I work on next? Any deadlines at risk?" value="{{ question }}" required>
+<button class="btn">Ask</button></form>
+{% if answer %}<h2>Answer</h2><p>{{ answer }}</p>{% endif %}
+</div>
+<p><a class="btn small" href="/ai/search">✦ AI Search across everything</a>
+<a class="btn small secondary" href="/ai/writer">✦ AI Writer &amp; Editor</a>
+<a class="btn small secondary" href="/workflows">✦ AI Workflows Builder</a></p>
+<h2>Autonomous AI Employees <span class="muted">(local stand-ins)</span></h2>
+<div class="grid">
+{% for key, name in employees.items() %}
+<div class="card"><h3>{{ name }}</h3>
+<form method="post" action="/ai/employees/{{ key }}"><button class="btn small">Run {{ name }}</button></form></div>
+{% endfor %}
+</div>
+{% if employee_result %}
+<div class="card"><h2>{{ employee_result.title }}</h2><pre>{{ employee_result.output }}</pre>
+<p class="muted">Local stand-in routine — with a BYOK LLM key in Settings this would call a real model.</p></div>
+{% endif %}
+{% endblock %}

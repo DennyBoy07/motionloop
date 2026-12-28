@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="card">
+<form method="post">
+<div class="row">
+<div><label>Working hours start</label><input name="work_start" type="time" value="{{ work_start }}"></div>
+<div><label>Working hours end</label><input name="work_end" type="time" value="{{ work_end }}"></div>
+<div><label>Timezone</label><input name="timezone" value="{{ timezone }}"></div>
+</div>
+<label>Plan</label>
+<select name="plan"><option {% if plan.startswith("Free") %}selected{% endif %}>Free (MotionLoop)</option><option>Pro AI (stand-in)</option><option>Business AI (stand-in)</option></select>
+<label>AI credits per month (meter)</label>
+<input name="ai_credits_total" type="number" value="{{ ai_credits_total }}" min="0" step="500">
+<label>Your LLM API key (BYOK — optional, stored locally only)</label>
+<input name="ai_key" type="password" value="{{ ai_key }}" placeholder="sk-… (leave blank to use local stand-ins)">
+<h3>Focus-time blocks</h3>
+<p class="muted">Reserved time inside working hours — tasks are never scheduled into focus blocks.</p>
+{% for f in focus %}
+<div class="row"><input name="focus_start" type="time" value="{{ f.start }}"><input name="focus_end" type="time" value="{{ f.end }}"></div>
+{% endfor %}
+<div class="row"><input name="focus_start" type="time"><input name="focus_end" type="time"></div>
+<button class="btn">Save settings</button></form>
+</div>
+<div class="card"><h2>Export your data</h2>
+<p><a class="btn small" href="/export/json">Export JSON</a>
+<a class="btn small secondary" href="/export/csv">Export CSV</a>
+<a class="btn small secondary" href="/export/ics">Export calendar (.ics)</a></p>
+<p class="muted">Unlimited storage, free — your data lives in a local SQLite file.</p></div>
+{% endblock %}

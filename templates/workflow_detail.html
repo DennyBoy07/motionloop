@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ workflow.name }}{% endblock %}
+{% block content %}
+<h1>{{ workflow.name }}</h1>
+<div class="card"><h2>Steps</h2>
+<ol>{% for s in workflow.steps_list %}<li><strong>{{ s.title }}</strong> — {{ s.duration_min }} min</li>{% endfor %}</ol>
+<form method="post" action="/workflows/{{ workflow.id }}/to-project"><button class="btn">Turn into a project</button></form>
+</div>
+<div class="card"><h2>Source SOP</h2><pre>{{ workflow.sop_text }}</pre></div>
+<p><a href="/workflows">← All workflows</a></p>
+{% endblock %}

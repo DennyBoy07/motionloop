@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Docs{% endblock %}
+{% block content %}
+<h1>Docs / Notes / Wiki</h1>
+<div class="card">
+<form method="post" class="row">
+<input name="title" placeholder="New doc title" required>
+<input name="folder" placeholder="Folder (e.g. Launch)" value="General">
+<button class="btn">Create doc</button></form>
+</div>
+{% for d in docs %}
+<div class="card"><h3><a href="/docs/{{ d.id }}">{{ d.title }}</a></h3>
+<p class="muted">Folder: {{ d.folder }} · {{ d.created_at }}</p>
+<p>{{ (d.body or "")[:160] }}</p></div>
+{% else %}<p class="empty">No docs yet.</p>{% endfor %}
+{% endblock %}

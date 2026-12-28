@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Team &amp; Capacity{% endblock %}
+{% block content %}
+<h1>Team &amp; Capacity Planning</h1>
+<div class="card">
+<form method="post" action="/team/new" class="row">
+<input name="name" placeholder="Name" required>
+<input name="email" type="email" placeholder="Email">
+<select name="role"><option value="member">Member</option><option value="admin">Admin</option><option value="viewer">Viewer</option></select>
+<input name="capacity_min_per_day" type="number" value="360" min="60" step="30" placeholder="Capacity min/day">
+<button class="btn small">Add teammate</button></form>
+</div>
+{% for u in users %}
+<div class="card"><h2>{{ u.name }} <span class="pill">{{ u.role }}</span></h2>
+<p class="muted">{{ u.email or "" }} · Timezone {{ u.timezone }} · Capacity {{ u.capacity }} min/day</p>
+<p>Open workload: {{ u.load_min }} min ({{ u.load_pct }}% of capacity)
+<span class="progress"><i style="width:{{ u.load_pct if u.load_pct<=100 else 100 }}%"></i></span></p>
+{% if u.load_pct > 100 %}<p class="alert red">Over capacity — reassign or reschedule some tasks.</p>{% endif %}
+<ul>{% for t in u.tasks %}<li>{{ t.title }} — {{ t.duration_min }} min ({{ t.priority }})</li>{% else %}<li class="muted">No open tasks assigned.</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+{% endblock %}

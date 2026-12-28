@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}AI Search{% endblock %}
+{% block content %}
+<h1>✦ AI Search</h1>
+<div class="card">
+<form method="get" action="/ai/search" class="row">
+<input name="q" placeholder="Search tasks, projects, docs, meetings…" value="{{ query }}" required>
+<button class="btn">Search</button></form>
+</div>
+{% if query %}
+{% for r in results %}
+<div class="card"><span class="pill">{{ r.kind }}</span> <strong>{{ r.title }}</strong>
+<p class="muted">{{ r.detail }}</p><a class="btn small secondary" href="{{ r.link }}">Open</a></div>
+{% else %}<p class="empty">Nothing found for "{{ query }}".</p>{% endfor %}
+{% endif %}
+{% endblock %}

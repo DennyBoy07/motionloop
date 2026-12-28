@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}AI Writer{% endblock %}
+{% block content %}
+<h1>✦ AI Writer &amp; Editor <span class="muted">(local stand-in)</span></h1>
+<div class="card">
+<form method="post">
+<label>Text / outline</label>
+<textarea name="text" rows="8" placeholder="One heading per line for an outline, or paste text to proofread."></textarea>
+<button class="btn" name="mode" value="expand">Expand outline into a draft</button>
+<button class="btn secondary" name="mode" value="proofread">Proofread</button></form>
+</div>
+{% if draft %}<div class="card"><h2>Draft</h2><pre>{{ draft }}</pre></div>{% endif %}
+{% if proof %}<div class="card"><h2>Proofread result</h2>
+<ul>{% for i in proof.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+<p class="muted">{{ proof.note }}</p><pre>{{ proof.fixed_text }}</pre></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<h1>Today — {{ today }}</h1>
+<div class="grid">
+  <div class="card"><div class="muted">Open tasks</div><div class="stat">{{ open_tasks|length }}</div></div>
+  <div class="card"><div class="muted">Done</div><div class="stat">{{ done_count }}</div></div>
+  <div class="card"><div class="muted">Blocks planned today</div><div class="stat">{{ plan.blocks|length }}</div></div>
+  <div class="card"><div class="muted">AI credits (local meter)</div><div class="stat">{{ credits_used }} / {{ credits_total }}</div></div>
+</div>
+
+{% if next_task %}
+<div class="card"><h2>▶ What to work on next</h2>
+  <p><strong>{{ next_task.title }}</strong>
+  <span class="pill {{ next_task.priority }}">{{ next_task.priority }}</span>
+  · {{ next_task.duration_min }} min · due {{ next_task.deadline or "—" }}</p>
+  <a class="btn small" href="/tasks/{{ next_task.id }}/edit">Open task</a>
+</div>
+{% endif %}
+
+{% if risks %}
+<div class="alert red"><strong>Deadline warnings</strong>
+  <ul>{% for r in risks %}<li>{{ r.message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="grid">
+  <div class="card">
+    <h2>Your auto-planned day</h2>
+    {% if plan.blocks %}
+    <div class="timeline">
+      {% for b in plan.blocks %}
+      <div class="block"><span class="t">{{ b.start[11:] }} – {{ b.end[11:] }}</span> · {{ b.title }}
+        <span class="pill {{ b.priority }}">{{ b.priority }}</span>
+        {% if b.part > 1 %}<span class="muted">(part {{ b.part }})</span>{% endif %}</div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="empty">No tasks blocked yet. Add a task and the planner will place it.</p>{% endif %}
+    <p><a class="btn small" href="/plan">Open full plan</a>
+       <a class="btn small secondary" href="/calendar">Calendar</a></p>
+  </div>
+  <div class="card">
+    <h2>Fixed events today</h2>
+    {% if events_today %}<ul>{% for e in events_today %}
+      <li><strong>{{ e.start[11:] }}–{{ e.end[11:] }}</strong> {{ e.title }}</li>
+    {% endfor %}</ul>{% else %}<p class="muted">No fixed events — the whole day is open for tasks.</p>{% endif %}
+    <h2>Projects</h2>
+    {% for p in projects %}
+    <p><a href="/projects/{{ p.id }}">{{ p.name }}</a> — {{ p.progress }}%
+    <span class="progress"><i style="width:{{ p.progress }}%"></i></span></p>
+    {% else %}<p class="muted">No projects yet.</p>{% endfor %}
+    <form method="post" action="/seed"><button class="btn secondary small">Load demo data</button></form>
+  </div>
+</div>
+{% endblock %}

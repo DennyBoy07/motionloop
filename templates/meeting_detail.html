@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.title }}{% endblock %}
+{% block content %}
+<h1>{{ meeting.title }}</h1>
+<p class="muted">{{ meeting.held_on }} · Topics: {{ meeting.topics_list|join(", ") }}</p>
+<div class="card"><h2>Summary</h2><p>{{ meeting.summary }}</p></div>
+<div class="card"><h2>Action items → tasks</h2>
+{% for a in meeting.actions_list %}
+<p>· {{ a.title }} <span class="pill {{ a.priority }}">{{ a.priority }}</span> · {{ a.duration_min }} min
+{% if a.assignee_name %}· {{ a.assignee_name }}{% endif %}
+<form class="inline" method="post" action="/meetings/{{ meeting.id }}/actions/{{ loop.index0 }}"><button class="btn small">Create task</button></form></p>
+{% else %}<p class="muted">No action items found in this transcript.</p>{% endfor %}
+</div>
+<div class="card"><h2>Follow-up email draft</h2><pre>{{ meeting.followup }}</pre></div>
+<div class="card"><h2>Your notes + transcript</h2><pre>{{ meeting.transcript }}</pre></div>
+<p><a href="/meetings">← All meetings</a></p>
+{% endblock %}

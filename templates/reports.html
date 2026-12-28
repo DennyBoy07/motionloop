@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Dashboards &amp; Reports</h1>
+<div class="grid">
+<div class="card"><div class="muted">Completion rate</div><div class="stat">{{ completion }}%</div><p class="muted">{{ done }} of {{ total }} tasks done</p></div>
+<div class="card"><div class="muted">On-time % (tasks with deadlines)</div><div class="stat">{{ on_time_pct }}%</div></div>
+</div>
+<div class="card"><h2>Tasks by priority</h2>
+<table><tr><th>Priority</th><th>Open</th><th>Done</th></tr>
+{% for p, v in by_priority.items() %}<tr><td><span class="pill {{ p }}">{{ p }}</span></td><td>{{ v.open }}</td><td>{{ v.done }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Workload by person</h2>
+<table><tr><th>Person</th><th>Open</th><th>Done</th><th>Open minutes</th></tr>
+{% for w in workload %}<tr><td>{{ w.name }}</td><td>{{ w.open }}</td><td>{{ w.done }}</td><td>{{ w.minutes }}</td></tr>{% endfor %}</table>
+<p class="muted">AI insight (local): focus on the person with the most open minutes first — capacity view on the Team page shows who is overloaded.</p></div>
+{% endblock %}
