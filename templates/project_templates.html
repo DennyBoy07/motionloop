@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Project templates{% endblock %}
+{% block content %}
+<h1>Project templates</h1>
+<div class="grid">
+{% for key, t in templates.items() %}
+<div class="card"><h2>{{ t.name }}</h2>
+<ul>{% for task in t.tasks %}<li>{{ task[0] }} — {{ task[1] }}, {{ task[2] }} min</li>{% endfor %}</ul>
+<form method="post" action="/projects/templates/{{ key }}"><button class="btn small">Use template</button></form></div>
+{% endfor %}
+</div>
+{% endblock %}

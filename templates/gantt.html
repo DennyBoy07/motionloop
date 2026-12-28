@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Timeline — {{ project.name }}{% endblock %}
+{% block content %}
+<h1>Timeline / Gantt — {{ project.name }}</h1>
+<p class="muted">Bars start on each task's do-date; length scales with duration. Green = done, blue = open.</p>
+<div class="card" style="overflow-x:auto">
+<svg width="{{ width }}" height="{{ height }}" role="img" aria-label="Gantt chart">
+{% for i in range(22) %}
+<line x1="{{ 220 + i*day_w }}" y1="10" x2="{{ 220 + i*day_w }}" y2="{{ height-10 }}" stroke="#e5e7eb"/>
+{% endfor %}
+{% for b in bars %}
+<text x="10" y="{{ b.y + 16 }}" font-size="12">{{ b.label[:40] }}</text>
+<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="20" rx="4" fill="{{ b.color }}"/>
+{% endfor %}
+</svg>
+</div>
+<p><a href="/projects/{{ project.id }}">← Back to project</a></p>
+{% endblock %}

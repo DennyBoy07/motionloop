@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<h1>Tasks</h1>
+<div class="card">
+<form method="get" action="/tasks" class="row">
+  <input type="search" name="q" placeholder="Search tasks… (press /)" value="{{ f_q }}" data-shortcut-new>
+  <select name="status"><option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if f_status==s %}selected{% endif %}>{{ status_label[s] }}</option>{% endfor %}</select>
+  <select name="priority"><option value="">All priorities</option>
+    {% for p in priorities %}<option {% if f_priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <button class="btn">Filter</button>
+</form>
+<p><a class="btn small" href="/tasks/infer">✦ Infer tasks from email/meeting text</a>
+<a class="btn small secondary" href="/tasks/templates">Task templates</a></p>
+</div>
+
+<div class="card">
+<h2>New task</h2>
+<form method="post" action="/tasks/new">
+<div class="row">
+  <div><label>Title</label><input name="title" required data-shortcut-new></div>
+  <div><label>Duration (min)</label><input name="duration_min" type="number" value="60" min="5" step="5"></div>
+  <div><label>Priority</label><select name="priority">{% for p in priorities %}<option>{{ p }}</option>{% endfor %}</select></div>
+</div>
+<div class="row">
+  <div><label>Do date (start)</label><input name="do_date" type="date"></div>
+  <div><label>Deadline (due)</label><input name="deadline" type="date"></div>
+  <div><label>Recurrence</label><select name="recurrence"><option value="">None</option><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+</div>
+<div class="row">
+  <div><label>Project</label><select name="project_id"><option value="">—</option>{% for p in projects %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+  <div><label>Assignee</label><select name="assignee_id"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select></div>
+  <div><label>Labels (comma separated)</label><input name="labels" placeholder="e.g. launch, urgent"></div>
+</div>
+<label>Description</label><textarea name="description" rows="2"></textarea>
+<button class="btn">Add task</button>
+</form>
+</div>
+
+<form method="post" action="/tasks">
+<div class="card">
+<div class="row"><p><strong>{{ tasks|length }} tasks</strong></p>
+<button class="btn small secondary" name="action" value="bulk_done">✓ Complete selected</button>
+<button class="btn small secondary" name="action" value="bulk_snooze">⏰ Snooze to tomorrow</button>
+<button class="btn small danger" name="action" value="bulk_delete">Delete selected</button></div>
+<table>
+<tr><th></th><th>Task</th><th>Priority</th><th>Status</th><th>Duration</th><th>Do date</th><th>Deadline</th><th></th></tr>
+{% for t in tasks %}
+<tr>
+<td><input type="checkbox" name="ids" value="{{ t.id }}"></td>
+<td><a href="/tasks/{{ t.id }}/edit">{{ t.title }}</a>
+{% if t.labels %}<br><span class="muted">{{ t.labels }}</span>{% endif %}
+{% if t.parent_id %}<br><span class="muted">↳ subtask</span>{% endif %}</td>
+<td><span class="pill {{ t.priority }}">{{ t.priority }}</span></td>
+<td><span class="pill {{ t.status }}">{{ status_label[t.status] }}</span></td>
+<td>{{ t.duration_min }} min</td><td>{{ t.do_date or "—" }}</td><td>{{ t.deadline or "—" }}</td>
+<td><form class="inline" method="post" action="/tasks/{{ t.id }}/done"><button class="btn small">✓</button></form></td>
+</tr>
+{% else %}<tr><td colspan="8"><p class="empty">No tasks match. Add one above or load demo data from the dashboard.</p></td></tr>{% endfor %}
+</table>
+</div>
+</form>
+{% endblock %}

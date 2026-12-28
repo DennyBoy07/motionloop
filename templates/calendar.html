@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<h1>Calendar <span class="muted">({{ tz }})</span></h1>
+<p><a class="btn small {% if view=='day' %}secondary{% endif %}" href="/calendar?view=day">Day</a>
+<a class="btn small {% if view=='week' %}secondary{% endif %}" href="/calendar?view=week">Week</a>
+<a class="btn small {% if view=='month' %}secondary{% endif %}" href="/calendar?view=month">Month</a>
+<span class="muted">Working hours {{ work_start }}–{{ work_end }} · events always override task blocks</span></p>
+
+<div class="card">
+<h2>New fixed event</h2>
+<form method="post" action="/events/new" class="row">
+<input name="title" placeholder="Event title" required>
+<input name="start" type="datetime-local" required>
+<input name="end" type="datetime-local" required>
+<select name="kind"><option value="meeting">Meeting</option><option value="focus">Focus</option><option value="personal">Personal</option><option value="booking">Booking</option></select>
+<button class="btn small">Add event</button></form>
+<p class="note">Unified calendar: Google / Outlook / iCloud sync is a BYOK OAuth slot on the Integrations page — live sync is not yet tested. Local events work fully offline.</p>
+</div>
+
+<div class="cal-grid">
+{% for d in days %}
+<div class="cal-day {% if d.isoformat()==today %}today{% endif %}">
+<div class="d">{{ d.strftime("%a %d %b") }}</div>
+{% for e in events if e.start[:10]==d.isoformat() %}
+<div class="block event"><span class="t">{{ e.start[11:] }}–{{ e.end[11:] }}</span> {{ e.title }}
+<form class="inline" method="post" action="/events/{{ e.id }}/delete"><button class="btn small danger">×</button></form></div>
+{% endfor %}
+{% for b in plans[d.isoformat()].blocks %}
+<div class="block"><span class="t">{{ b.start[11:] }}–{{ b.end[11:] }}</span> {{ b.title }}</div>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
+
+<h2>Move an event</h2>
+<div class="card">
+<form method="post" action="/events/1/move" class="row" onsubmit="this.action='/events/'+document.getElementById('mv-id').value+'/move'">
+<select id="mv-id" name="event_id">{% for e in events %}<option value="{{ e.id }}">{{ e.title }} ({{ e.start }})</option>{% endfor %}</select>
+<input name="new_start" type="datetime-local" required>
+<button class="btn small">Move event</button></form>
+<p class="muted">Moving an event re-plans the day automatically — task blocks shift around it.</p>
+</div>
+<p><a class="btn small secondary" href="/book/1">Your booking page →</a>
+<a class="btn small secondary" href="/export/ics">Export .ics</a></p>
+{% endblock %}

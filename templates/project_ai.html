@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Generate project with AI{% endblock %}
+{% block content %}
+<h1>✦ Generate a project with AI <span class="muted">(local stand-in)</span></h1>
+<p class="note">Describe a project in one line. MotionLoop matches it to a built-in template and creates the project with tasks. A live LLM version needs your own key in Settings.</p>
+<div class="card">
+<form method="post">
+<label>Project prompt</label>
+<input name="prompt" placeholder="e.g. Plan a product launch for our new app" required>
+<button class="btn">Generate project</button></form>
+</div>
+<h2>Built-in templates</h2>
+<div class="grid">
+{% for t in templates %}
+<div class="card"><h3>{{ t.name }}</h3><p class="muted">{{ t.tasks|length }} tasks</p></div>
+{% endfor %}
+</div>
+{% endblock %}

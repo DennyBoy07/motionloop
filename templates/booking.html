@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Book time with {{ owner.name }}{% endblock %}
+{% block content %}
+<h1>Book time with {{ owner.name }}</h1>
+{% if error %}<div class="alert red">{{ error }}</div>{% endif %}
+<p class="muted">{{ day }} · availability is detected automatically from {{ owner.name }}'s calendar — only free 30-min slots are shown. {{ booked }} booking(s) already made today.</p>
+{% if slots %}
+<form method="post" class="card">
+<input type="hidden" name="day" value="{{ day }}">
+<div class="row">
+<div><label>Your name</label><input name="guest_name" required></div>
+<div><label>Your email</label><input name="guest_email" type="email" required></div>
+<div><label>Pick a slot</label><select name="time">{% for s in slots %}<option>{{ s }}</option>{% endfor %}</select></div>
+</div>
+<button class="btn">Book 30-min meeting</button></form>
+{% else %}<p class="empty">No free slots on {{ day }}. Try another day.</p>{% endif %}
+<p><a href="/book/{{ owner.id }}?day={{ day }}">Refresh</a> · <a href="/">Back to MotionLoop</a></p>
+{% endblock %}

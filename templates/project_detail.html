@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<h1>{{ project.name }}</h1>
+<p class="muted">{{ project.description or "" }} · Deadline {{ project.deadline or "—" }} · Status {{ project.status }}</p>
+<div class="grid">
+<div class="card"><div class="muted">Progress</div><div class="stat">{{ project.progress }}%</div>
+<span class="progress"><i style="width:{{ project.progress }}%"></i></span>
+<p class="muted">{{ project.done }}/{{ project.total }} tasks · {{ project.overdue }} overdue</p></div>
+<div class="card"><div class="muted">Finish forecast</div><div class="stat">{{ project.forecast.finish_date }}</div>
+<p class="muted">{{ project.forecast.remaining_min }} min remaining · {{ project.forecast.work_days_needed }} work days at 4h/day capacity</p></div>
+</div>
+
+<h2>Kanban</h2>
+<div class="kanban">
+{% for s in statuses %}
+<div class="col"><strong>{{ status_label[s] }}</strong>
+{% for t in tasks if t.status==s %}
+<div class="card"><a href="/tasks/{{ t.id }}/edit">{{ t.title }}</a><br>
+<span class="pill {{ t.priority }}">{{ t.priority }}</span> {{ t.duration_min }} min · due {{ t.deadline or "—" }}</div>
+{% endfor %}</div>
+{% endfor %}
+</div>
+
+<h2>Tasks in this project</h2>
+<div class="card">
+<form method="post" action="/tasks/new?next=/projects/{{ project.id }}" class="row">
+<input name="title" placeholder="New task in this project" required>
+<input name="duration_min" type="number" value="60" min="5" step="5">
+<select name="priority">{% for p in priorities %}<option>{{ p }}</option>{% endfor %}</select>
+<input type="hidden" name="project_id" value="{{ project.id }}">
+<button class="btn small">Add task</button></form>
+<table><tr><th>Task</th><th>Priority</th><th>Status</th><th>Duration</th><th>Deadline</th></tr>
+{% for t in tasks %}<tr><td><a href="/tasks/{{ t.id }}/edit">{{ t.title }}</a></td>
+<td><span class="pill {{ t.priority }}">{{ t.priority }}</span></td>
+<td><span class="pill {{ t.status }}">{{ status_label[t.status] }}</span></td>
+<td>{{ t.duration_min }} min</td><td>{{ t.deadline or "—" }}</td></tr>
+{% else %}<tr><td colspan="5"><p class="empty">No tasks yet.</p></td></tr>{% endfor %}</table>
+</div>
+
+<div class="card"><h2>Comments</h2>
+{% for c in comments %}<p><strong>{{ c.author }}</strong> <span class="muted">{{ c.created_at }}</span><br>{{ c.body }}</p>
+{% else %}<p class="muted">No comments yet.</p>{% endfor %}
+<form method="post" action="/projects/{{ project.id }}/comment" class="row">
+<input name="body" placeholder="Comment on this project…" required><button class="btn small">Comment</button></form>
+</div>
+<p><a href="/projects">← All projects</a></p>
+{% endblock %}

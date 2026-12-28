@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<h1>Projects</h1>
+<div class="card">
+<form method="post" action="/projects/new" class="row">
+<input name="name" placeholder="New project name" required>
+<input name="deadline" type="date">
+<button class="btn">Create project</button>
+<a class="btn secondary" href="/projects/ai">✦ Generate with AI</a>
+<a class="btn secondary" href="/projects/templates">Templates</a></form>
+</div>
+<div class="grid">
+{% for p in projects %}
+<div class="card">
+<h2><a href="/projects/{{ p.id }}">{{ p.name }}</a></h2>
+<p class="muted">{{ p.description or "" }}</p>
+<p>{{ p.done }}/{{ p.total }} tasks done · {{ p.progress }}%
+<span class="progress"><i style="width:{{ p.progress }}%"></i></span></p>
+<p class="muted">Deadline: {{ p.deadline or "—" }} · finish forecast: {{ p.forecast.finish_date }} ({{ p.forecast.work_days_needed }} work days left)
+{% if p.overdue %} · <span class="pill risk">{{ p.overdue }} overdue</span>{% endif %}</p>
+<p><a class="btn small secondary" href="/projects/{{ p.id }}/gantt">Timeline / Gantt</a></p>
+</div>
+{% else %}<p class="empty">No projects yet. Create one above or generate it with AI.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Booking confirmed{% endblock %}
+{% block content %}
+<div class="card"><h1>✓ Booked</h1>
+<p>Thanks {{ guest }} — your meeting is confirmed for <strong>{{ start }} – {{ end }}</strong>. It has been added to the calendar.</p>
+<p><a class="btn" href="/">Back to MotionLoop</a></p></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Infer tasks{% endblock %}
+{% block content %}
+<h1>✦ AI Task Inference <span class="muted">(local stand-in)</span></h1>
+<p class="note">Paste an email, meeting notes or chat message. MotionLoop extracts tasks with rule-based parsing — priority and duration are guessed from cue words. A live LLM version needs your own key in Settings.</p>
+<div class="card">
+<form method="post">
+<label>Paste text</label>
+<textarea name="text" rows="8" placeholder="e.g. Priya: please send the launch update by Friday, urgent. Also review the pricing page — quick check."></textarea>
+<button class="btn">Extract tasks</button></form>
+</div>
+{% if inferred is not none %}
+<div class="card"><h2>Found {{ inferred|length }} tasks</h2>
+{% if inferred %}
+<form method="post" action="/tasks/infer/apply">
+{% for t in inferred %}
+<p><input type="checkbox" name="titles" value="{{ t.title }}|{{ t.priority }}" checked> <strong>{{ t.title }}</strong>
+<span class="pill {{ t.priority }}">{{ t.priority }}</span> · {{ t.duration_min }} min
+{% if t.assignee_name %}· assignee: {{ t.assignee_name }}{% endif %}</p>
+{% endfor %}
+<button class="btn">Add selected to Tasks</button></form>
+{% else %}<p class="empty">No action lines found. Try text with verbs like "send", "review", "prepare".</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

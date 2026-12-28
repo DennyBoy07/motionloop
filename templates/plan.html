@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Auto-Plan {{ day }}{% endblock %}
+{% block content %}
+<h1>Auto-plan — {{ day }}</h1>
+<p><a class="btn small secondary" href="/plan?day={{ prev_day }}">← Previous day</a>
+<a class="btn small secondary" href="/plan?day={{ next_day }}">Next day →</a>
+<a class="btn small" href="/plan">Today</a></p>
+
+{% if next_task %}
+<div class="card"><strong>▶ Work on next:</strong> {{ next_task.title }}
+<span class="pill {{ next_task.priority }}">{{ next_task.priority }}</span></div>
+{% endif %}
+{% for r in risks %}
+<div class="alert red">⚠ <strong>{{ r.title }}</strong> is {{ r.risk }} — due {{ r.deadline }}, needs {{ r.needed_min }} min, only {{ r.planned_min }} min fits before the deadline.</div>
+{% endfor %}
+
+<div class="card"><h2>Time blocks</h2>
+{% if plan.blocks %}
+<div class="timeline">
+{% for b in plan.blocks %}
+<div class="block"><span class="t">{{ b.start[11:] }} – {{ b.end[11:] }}</span> · {{ b.title }} ({{ b.minutes }} min)
+<span class="pill {{ b.priority }}">{{ b.priority }}</span>{% if b.part > 1 %} part {{ b.part }}{% endif %}</div>
+{% endfor %}
+</div>
+{% else %}<p class="empty">Nothing scheduled — add tasks with a do-date of today or earlier.</p>{% endif %}
+<h3>Unscheduled</h3>
+{% for u in plan.unscheduled %}
+<p>· {{ u.title }} — {{ u.reason }}{% if u.remaining_min %} ({{ u.remaining_min }} min left){% endif %}</p>
+{% else %}<p class="muted">Everything fits.</p>{% endfor %}
+<h3>Free slots</h3>
+<p class="muted">{% for f in plan.free %}{{ f.start[11:] }}–{{ f.end[11:] }}&nbsp; {% endfor %}</p>
+<p class="note">The plan re-computes automatically whenever a task or event changes — events always override task blocks, and long tasks split across gaps.</p>
+</div>
+{% endblock %}

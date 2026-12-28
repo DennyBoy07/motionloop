@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Edit task{% endblock %}
+{% block content %}
+<h1>Edit task</h1>
+<div class="card">
+<form method="post">
+<div class="row">
+  <div><label>Title</label><input name="title" value="{{ task.title }}" required></div>
+  <div><label>Duration (min)</label><input name="duration_min" type="number" value="{{ task.duration_min }}" min="5" step="5"></div>
+  <div><label>Priority</label><select name="priority">{% for p in priorities %}<option {% if task.priority==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+</div>
+<div class="row">
+  <div><label>Status</label><select name="status">{% for s in statuses %}<option value="{{ s }}" {% if task.status==s %}selected{% endif %}>{{ status_label[s] }}</option>{% endfor %}</select></div>
+  <div><label>Do date</label><input name="do_date" type="date" value="{{ task.do_date or '' }}"></div>
+  <div><label>Deadline</label><input name="deadline" type="date" value="{{ task.deadline or '' }}"></div>
+</div>
+<div class="row">
+  <div><label>Project</label><select name="project_id"><option value="">—</option>{% for p in projects %}<option value="{{ p.id }}" {% if task.project_id==p.id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></div>
+  <div><label>Assignee</label><select name="assignee_id"><option value="">—</option>{% for u in users %}<option value="{{ u.id }}" {% if task.assignee_id==u.id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}</select></div>
+  <div><label>Recurrence</label><select name="recurrence"><option value="">None</option>{% for r in ["daily","weekdays","weekly","monthly"] %}<option {% if task.recurrence==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></div>
+</div>
+<label>Labels</label><input name="labels" value="{{ task.labels or '' }}">
+<label>Depends on</label>
+<select name="depends_on" multiple size="4">{% for t in all_tasks %}<option value="{{ t.id }}" {% if t.id in task.depends_on %}selected{% endif %}>{{ t.title }}</option>{% endfor %}</select>
+<label>Description</label><textarea name="description" rows="3">{{ task.description or '' }}</textarea>
+<button class="btn">Save</button>
+<a class="btn secondary" href="/tasks">Back</a>
+</form>
+<form class="inline" method="post" action="/tasks/{{ task.id }}/delete" onsubmit="return confirm('Delete this task?')"><button class="btn danger small">Delete task</button></form>
+</div>
+
+<div class="card"><h2>Subtasks</h2>
+{% for s in subtasks %}<p>· {{ s.title }} — {{ s.duration_min }} min <span class="pill {{ s.status }}">{{ status_label[s.status] }}</span></p>
+{% else %}<p class="muted">No subtasks yet.</p>{% endfor %}
+<form method="post" action="/tasks/{{ task.id }}/subtask" class="row">
+<input name="title" placeholder="Subtask title" required>
+<input name="duration_min" type="number" value="30" min="5" step="5">
+<button class="btn small">Add subtask</button></form>
+</div>
+
+<div class="card"><h2>Comments</h2>
+{% for c in comments %}<p><strong>{{ c.author }}</strong> <span class="muted">{{ c.created_at }}</span><br>{{ c.body }}</p>
+{% else %}<p class="muted">No comments yet.</p>{% endfor %}
+<form method="post" action="/tasks/{{ task.id }}/comment" class="row">
+<input name="body" placeholder="Write a comment…" required><button class="btn small">Comment</button></form>
+</div>
+{% endblock %}
